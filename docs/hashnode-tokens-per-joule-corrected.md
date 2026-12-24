@@ -15,7 +15,7 @@ Most GPU benchmarks report tokens/sec, but that metric ignores the dominant driv
 *   **Open:** Pluggable architecture — adding AMD/Intel is ~100 LOC. Hardware ledger accepting community PRs.
     
 
-**Repo:** [github.com/dilbersha/universal-llm-telemetry-suite](https://github.com/dilbersha/universal-llm-telemetry-suite)
+**Repo:** [github.com/dilberx/universal-llm-telemetry-suite](https://github.com/dilberx/universal-llm-telemetry-suite)
 
 * * *
 
@@ -48,9 +48,9 @@ Before showing the data, I want to be upfront about how power is measured — be
 
 **What this means:** The two are not directly comparable. The original post said the mismatch favours NVIDIA. I no longer stand by that, since the NVIDIA figure includes memory and, as far as I know, the Apple one does not.
 
-**What I got wrong:** The telemetry suite samples power every 500ms and averages it over the whole process, including model load, then divides decode speed by that average. On the 3080 this gave 207W when the card actually draws 328W while decoding, which inflated its T/J. The M1 Pro numbers use the same averaging.
+**What I got wrong:** The telemetry suite samples power every 500ms and averages it over the whole process, including model load, then divides decode speed by that average. On the 3080 this gave 207W when the card actually draws 328W while decoding, which inflated its T/J. The M1 Pro runs were averaged the same way, but their power logs mostly miss the model load, so it changes those numbers by only about 1–3%.
 
-The M1 Pro has a second problem. For the same model at similar speed, one set of runs recorded 21.8W and another 46.1W (Phi-4-mini, 1.86 vs 0.96 T/J). Until I re-measure it, treat every M1 Pro efficiency number here as provisional.
+The M1 Pro has a different problem. For the same model at similar speed, one set of runs recorded 21.8W and another 46.1W (Phi-4-mini, 1.86 vs 0.96 T/J). Until I re-measure it, treat every M1 Pro efficiency number here as provisional.
 
 Power and memory usage are logged into `thermal_log.csv` for every run, plus temperature and clock speed on NVIDIA.
 
@@ -179,7 +179,7 @@ The M1 Pro vs RTX 3080 data is a reference baseline, not a destination.
 If you have access to any of this hardware, Setup is straightforward (model download is ~25GB, so budget time for that):
 
 ```bash
-git clone https://github.com/dilbersha/universal-llm-telemetry-suite
+git clone https://github.com/dilberx/universal-llm-telemetry-suite
 cd universal-llm-telemetry-suite
 python3 -m venv venv && source venv/bin/activate
 pip install -r requirements-apple-silicon.txt  # or requirements.txt for NVIDIA
@@ -193,6 +193,6 @@ The efficiency frontier is a community project. The data so far is two data poin
 
 * * *
 
-**Repo:** [github.com/dilbersha/universal-llm-telemetry-suite](https://github.com/dilbersha/universal-llm-telemetry-suite)
+**Repo:** [github.com/dilberx/universal-llm-telemetry-suite](https://github.com/dilberx/universal-llm-telemetry-suite)
 
 **Raw data:** `results/master_ledger.csv`, `results/m1_pro/production_benchmarks.csv`, `results/reference_benchmarks/rtx_3080_baseline/production_benchmarks.csv`, `reports/experiments/batch_energy_20261224_080916.json`
