@@ -724,7 +724,7 @@ Single-stream tokens per joule. M1 Pro rows are the best per-context mean from `
 |---|---|---|---|---|---|
 | Apple M1 Pro | 32GB UMA | Qwen-2.5-3B | Q4_K_M | 2.44 (provisional) | @dilberx |
 | Apple M1 Pro | 32GB UMA | Llama-3.1-8B | Q4_K_M | 1.13 (provisional) | @dilberx |
-| NVIDIA RTX 3080 | 10GB VRAM | Qwen-2.5-3B | Q4_K_M | 0.65 | @dilbersha |
+| NVIDIA RTX 3080 | 10GB VRAM | Qwen-2.5-3B | Q4_K_M | 0.65 | @dilberx |
 | Your GPU? | - | - | - | - | Open a PR |
 
 ### Running the telemetry suite
