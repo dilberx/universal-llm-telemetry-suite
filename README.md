@@ -742,6 +742,16 @@ sudo ./venv/bin/python src/orchestrator.py
 
 Results land in `results/<hardware-slug>/`. The orchestrator detects your GPU automatically.
 
+To measure tokens per joule under batching, use `exp_batch_energy.py`. It needs llama.cpp's `llama-batched-bench` on your PATH, or pass `--bench <path>`:
+
+```bash
+# Quick check first, then the full sweep. Works on NVIDIA and Apple Silicon.
+python -m src.experiments.exp_batch_energy --model <path-to-gguf> --batches 1 --repeats 1
+python -m src.experiments.exp_batch_energy --model <path-to-gguf>
+```
+
+On a Mac, run it without `sudo` (it asks for your password for `powermetrics` only), plugged in, with Low Power Mode off and other apps closed. The macOS path has been tested only against simulated `powermetrics` output so far.
+
 ## Contributing
 
 If you have different hardware, run the suite and open a PR with your CSV. I'm especially interested in:
