@@ -680,23 +680,51 @@ This repo also includes the cross-platform inference telemetry suite that starte
 
 ### M1 Pro vs RTX 3080
 
-![M1 Pro vs RTX 3080](docs/assets/m1_pro_vs_3080_comparison.png)
+**For one request at a time the M1 Pro looks more efficient, but by how much is unsettled. Under batching the 3080 overtakes the M1 Pro's single-stream figure.** Earlier versions of this section said 2.42 against 0.90 tokens per joule, a 2.7x gap. That ratio is withdrawn:
 
-13.7GB workload (Llama-3.1-8B Q8_0 at 8192 ctx): the 3080's 10GB VRAM can't even load it. M1 Pro runs it at 22 t/s at 35W.
+- **The 3080's 0.90 was too high.** The telemetry suite divides decode speed by power averaged over the whole process, model load included. That average was 207 W. Measured over decode alone, the card draws 328 W and gets **0.65 tokens per joule** (Qwen2.5-3B Q4_K_M, a newer llama.cpp build).
+- **The M1 Pro's 2.42 is unverified.** It comes from the same whole-process averaging, at about 20 W. Two sets of M1 Pro runs in this repo disagree on power by about 2x at similar speeds: Phi-4-mini reads 21.8 W (1.86 tokens per joule) in `results/m1_pro/production_benchmarks.csv` and 46.1 W (0.96) in `results/master_ledger.csv`. Until that is re-measured, treat the M1 Pro figures as provisional.
+
+An earlier version also said the M1 Pro runs Llama-3.1-8B Q8_0 at 8192 context at 22 t/s and 35 W. No run in `results/` supports that, so it is withdrawn too. The recorded 8B runs are Q4_K_M, at about 22 t/s and 20 W.
+
+#### Tokens per joule under load (RTX 3080)
+
+Qwen2.5-3B Q4_K_M, 128 prompt and 256 generated tokens per request, mean of 3 runs (`exp_batch_energy.py`):
+
+| Concurrent requests | Decode tokens/s | Board power | Decode tokens/joule |
+|---|---|---|---|
+| 1 | 214 | 328 W | 0.65 |
+| 2 | 385 | 335 W | 1.15 |
+| 4 | 660 | 314 W | 2.10 |
+| 8 | 1,184 | 326 W | 3.64 |
+| 16 | 2,123 | 322 W | 6.60 |
+| 32 | 2,807 | 316 W | 8.89 |
+| 64 | 3,750 | 320 W | 11.73 |
+| 128 | 4,260 | 319 W | 13.36 |
+
+Board power is roughly flat, so nearly all the extra throughput is an efficiency gain. The 3080 passes 2.42 somewhere between 4 and 8 concurrent requests. Prefill at 128 requests gets about 30 tokens per joule; at smaller batches it finishes too quickly to measure this way.
+
+Limits: the M1 Pro has not been measured with batching, and it should improve too, so this does not show which machine is more efficient under load. `llama-batched-bench` does no sampling and has no requests arriving or leaving, so these are upper bounds on real serving. Power is integrated from NVML's instantaneous reading, because the NVML energy counter read less than half of it on this WSL2 setup. File: `batch_energy_20261224_080916.json`.
+
+> **Power note:** Apple numbers are `combined_power` from `powermetrics`, a chip-level estimate, not whole-system power. NVIDIA numbers are board power from `pynvml`, which includes VRAM. The two are not directly comparable.
+
+#### Original charts
+
+These predate the corrections above: both use whole-process power, and the "~35W" and "~220W" labels do not match decode power. "OOM" in the first chart marks models with no matching 3080 run, not measured out-of-memory failures.
+
+![M1 Pro vs RTX 3080](docs/assets/m1_pro_vs_3080_comparison.png)
 
 ![Efficiency frontier](docs/assets/efficiency_frontier.png)
 
-M1 Pro gets 2.42 tokens/joule vs 0.90 on the 3080. The 3080 is faster in raw throughput, but it spends about 2.7 times as much energy per token (2.42 against 0.90 tokens per joule).
-
-> **Power note:** Apple numbers are whole-SoC power from `powermetrics`. NVIDIA numbers are GPU board power from `pynvml`. Not directly comparable, but they're what each vendor's API gives you.
-
 ### Hardware ledger
 
-| GPU | Memory | Model | Quant | Peak T/J | Who |
+Single-stream tokens per joule. M1 Pro rows are the best per-context mean from `results/m1_pro/`, with whole-process power, and are provisional. The 3080 row is decode-only.
+
+| GPU | Memory | Model | Quant | T/J | Who |
 |---|---|---|---|---|---|
-| Apple M1 Pro | 32GB UMA | Qwen-2.5-3B | Q5_K_M | 2.40 | @dilbersha |
-| Apple M1 Pro | 32GB UMA | Llama-3.1-8B | Q8_0 | 0.63 | @dilbersha |
-| NVIDIA RTX 3080 | 10GB VRAM | Qwen-3B | Q4_K_M | 0.90 | @dilbersha |
+| Apple M1 Pro | 32GB UMA | Qwen-2.5-3B | Q4_K_M | 2.44 (provisional) | @dilbersha |
+| Apple M1 Pro | 32GB UMA | Llama-3.1-8B | Q4_K_M | 1.13 (provisional) | @dilbersha |
+| NVIDIA RTX 3080 | 10GB VRAM | Qwen-2.5-3B | Q4_K_M | 0.65 | @dilbersha |
 | Your GPU? | - | - | - | - | Open a PR |
 
 ### Running the telemetry suite
@@ -718,7 +746,7 @@ Results land in `results/<hardware-slug>/`. The orchestrator detects your GPU au
 
 If you have different hardware, run the suite and open a PR with your CSV. I'm especially interested in:
 - RTX 4090 / 5090: how much does the next gen improve things?
-- Apple M4 / M5: does the UMA advantage keep scaling?
+- Apple M1 Pro / M4 / M5: tokens per joule with decode-only power, single-stream and batched
 - AMD RDNA3+ / MI300X: ROCm efficiency data is basically nonexistent
 - Intel Arc: nobody benchmarks these
 
