@@ -645,7 +645,7 @@ Right now this is a transparent lookup table seeded from the experiments, not a 
 ## Setup
 
 ```bash
-git clone https://github.com/dilbersha/universal-llm-telemetry-suite.git
+git clone https://github.com/dilberx/universal-llm-telemetry-suite.git
 cd universal-llm-telemetry-suite
 pip install -r requirements.txt
 python -m llm_bench run        # detects your GPU, downloads a model, runs experiments
@@ -683,7 +683,7 @@ This repo also includes the cross-platform inference telemetry suite that starte
 **For one request at a time the M1 Pro looks more efficient, but by how much is unsettled. Under batching the 3080 overtakes the M1 Pro's single-stream figure.** Earlier versions of this section said 2.42 against 0.90 tokens per joule, a 2.7x gap. That ratio is withdrawn:
 
 - **The 3080's 0.90 was too high.** The telemetry suite divides decode speed by power averaged over the whole process, model load included. That average was 207 W. Measured over decode alone, the card draws 328 W and gets **0.65 tokens per joule** (Qwen2.5-3B Q4_K_M, a newer llama.cpp build).
-- **The M1 Pro's 2.42 is unverified.** It comes from the same whole-process averaging, at about 20 W. Two sets of M1 Pro runs in this repo disagree on power by about 2x at similar speeds: Phi-4-mini reads 21.8 W (1.86 tokens per joule) in `results/m1_pro/production_benchmarks.csv` and 46.1 W (0.96) in `results/master_ledger.csv`. Until that is re-measured, treat the M1 Pro figures as provisional.
+- **The M1 Pro's 2.42 is unverified.** It was averaged the same way, at about 20 W, but the M1 Pro power logs mostly miss the model load, so that changes the figure by only about 1 to 3%. The bigger problem is that two sets of M1 Pro runs in this repo disagree on power by about 2x at similar speeds: Phi-4-mini reads 21.8 W (1.86 tokens per joule) in `results/m1_pro/production_benchmarks.csv` and 46.1 W (0.96) in `results/master_ledger.csv`. Until that is re-measured, treat the M1 Pro figures as provisional.
 
 An earlier version also said the M1 Pro runs Llama-3.1-8B Q8_0 at 8192 context at 22 t/s and 35 W. No run in `results/` supports that, so it is withdrawn too. The recorded 8B runs are Q4_K_M, at about 22 t/s and 20 W.
 
@@ -722,8 +722,8 @@ Single-stream tokens per joule. M1 Pro rows are the best per-context mean from `
 
 | GPU | Memory | Model | Quant | T/J | Who |
 |---|---|---|---|---|---|
-| Apple M1 Pro | 32GB UMA | Qwen-2.5-3B | Q4_K_M | 2.44 (provisional) | @dilbersha |
-| Apple M1 Pro | 32GB UMA | Llama-3.1-8B | Q4_K_M | 1.13 (provisional) | @dilbersha |
+| Apple M1 Pro | 32GB UMA | Qwen-2.5-3B | Q4_K_M | 2.44 (provisional) | @dilberx |
+| Apple M1 Pro | 32GB UMA | Llama-3.1-8B | Q4_K_M | 1.13 (provisional) | @dilberx |
 | NVIDIA RTX 3080 | 10GB VRAM | Qwen-2.5-3B | Q4_K_M | 0.65 | @dilbersha |
 | Your GPU? | - | - | - | - | Open a PR |
 

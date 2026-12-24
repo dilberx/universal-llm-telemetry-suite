@@ -39,9 +39,9 @@ full = [
 llm-bench = "llm_bench.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/dilbersha/universal-llm-telemetry-suite"
-Repository = "https://github.com/dilbersha/universal-llm-telemetry-suite"
-Issues = "https://github.com/dilbersha/universal-llm-telemetry-suite/issues"
+Homepage = "https://github.com/dilberx/universal-llm-telemetry-suite"
+Repository = "https://github.com/dilberx/universal-llm-telemetry-suite"
+Issues = "https://github.com/dilberx/universal-llm-telemetry-suite/issues"
 
 [tool.setuptools.packages.find]
 include = ["llm_bench*", "src*"]
